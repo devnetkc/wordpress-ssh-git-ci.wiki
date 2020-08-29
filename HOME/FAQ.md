@@ -2,6 +2,11 @@
 
 Here you will find commonly asked questions as well as insightful information to the project.
 
+### Table of Contents
+
+- [How to use script](https://github.com/devnetkc/wordpress-ssh-git-ci/wiki/FAQ#how-to-use-script)
+- [Exit Error Message Numbers](https://github.com/devnetkc/wordpress-ssh-git-ci/wiki/FAQ#exit-error-message-numbers)
+
 ---
 
 ### How to use script
