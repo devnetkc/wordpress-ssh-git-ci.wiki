@@ -84,7 +84,7 @@ steps:
 
 Classic Editor Example:
 
-![PipelineScreen](https://github.com/devnetkc/readme-assets/raw/master/Images/Azure-Pipeline-Example.png)
+![PipelineScreen](https://raw.githubusercontent.com/devnetkc/readme-assets/master/Images/Azure-Pipeline-Example.png)
 
 Console Log:
 
