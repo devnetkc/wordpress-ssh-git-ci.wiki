@@ -1,5 +1,3 @@
-# 📈 Contributing
-
 Contributions are welcome! Learn morn on how to contribute on the [Wiki page](https://github.com/devnetkc/wordpress-ssh-git-ci/wiki/Contributing) or here or [CONTRIBUTING.md](https://github.com/devnetkc/wordpress-ssh-git-ci/blob/master/CONTRIBUTING.md).
 
 ## 📚 Getting Started
