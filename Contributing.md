@@ -1,3 +1,7 @@
+# 📈 Contributing
+
+Contributions are welcome! Learn morn on how to contribute on the [Wiki page](https://github.com/devnetkc/wordpress-ssh-git-ci/wiki/Contributing) or here or [CONTRIBUTING.md](https://github.com/devnetkc/wordpress-ssh-git-ci/blob/master/CONTRIBUTING.md).
+
 ## 📚 Getting Started
 
 ### 📌 [Kanban Roadmap Board](https://github.com/devnetkc/wordpress-ssh-git-ci/projects/1)
@@ -10,7 +14,7 @@ New issues or requests will be tracked on the [kanban board](https://github.com/
 
 ### :bowtie: Emoji's in commits
 
-Emoji guide can be found here on the [gimoji project site](https://gitmoji.carloscuesta.me/).  Choose an emoji from the list provided above that fitst the fix or change you are submitting
+Emoji guide can be found here on the [gimoji project site](https://gitmoji.carloscuesta.me/).  Choose an emoji from the list provided above that fits the fix or change you are submitting
 
 ### 🔀 Submitting a pull request
 
