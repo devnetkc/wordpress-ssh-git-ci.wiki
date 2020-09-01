@@ -1,6 +1,6 @@
 ## Arguments
 
-***NOTICE:** Most arguments still work, Wiki updating coming soon after big changes in v1.1.0 release!*
+***NOTICE:** Most arguments still work, Wiki update coming soon after big changes in v1.1.0 release!*
 
 - Live WordPress branch: `-b`  
   `wp-git-sync.sh -b $LIVE_BRANCH`  
