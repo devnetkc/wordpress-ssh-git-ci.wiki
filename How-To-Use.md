@@ -1,100 +1,11 @@
-## Arguments
+# Guide to Using Script
 
-- Live WordPress branch: `-b`  
-  `wp-git-sync.sh -b $LIVE_BRANCH`  
+## Introduction
 
-- Development WordPress branch: `-d`  
-  `wp-git-sync.sh -b $DEV_BRANCH`  
-
-- Name of git repository: `-g`  
-  `wp-git-sync.sh -g $GIT_REPOSITORY_NAME`  
-
-- `-p` Path to project root directory: `wp-git-sync.sh -p $PATH_TO_GIT_PROJECT`
-- Clean or pull WordPress changes back to Azure DevOps: `-r`
-  - Options:
-    - __Clean__  
-        This option is great for cron jobs running to pull WordPress changes from your web server. With this option chosen, the new files are added, any changes are committed, and then the they are pushed back to Azure DevOps for the dev team to integrate into their next release.  
-
-        Either of these would work for clean:  
-
-        ````bash
-        # Clean
-        `wp-git-sync.sh -r Clean`
-        # clean
-        `wp-git-sync.sh -r clean`
-        ````  
-  
-    - __Push__  
-        This option is great for pushing a new release of changes to your WordPress web server. The stage branch, where releases come from, is pulled from Azure DevOps on the WordPress.  The web server will then merge any new changes from the stage branch into the wordpress live branch.  When the merge is complete, the updated live branch is pushed back to Azure DevOps for the integration back into release.  
-
-        Either of these would work for push:  
-
-        ````bash
-        # Push
-        `wp-git-sync.sh -r Push`
-        # push
-        `wp-git-sync.sh -r push`
-        ````  
-
-  `wp-git-sync.sh -r $CLEAN_OR_PUSH`
-
-- Token or password: `-t`  
-  *Token or password for HTTPS authentication to the git repository*  
-
-  `wp-git-sync.sh -t $GIT_HTTPS_PASSWORD`  
-
-- Username: `-u`  
-  *Username for HTTPS authentication to the git repository*  
-
-  `wp-git-sync.sh -u $GIT_HTTPS_USERNAME`
-
----
-
-## Command
-
-````cmd
-bash ~/wp-git-sync.sh \
-  -b sgLive \
-  -d sgStage \
-  -g $(DevOpsHost)wordpress-ssh-git-ci \
-  -p /home/username/public_html/wp-git-sync \
-  -t $(DevOpsToken) \
-  -u $(DevOpsTokenUser)
-````
-
-#### Azure Pipeline
-
-YAML Example:  
-*note: This example uses Azure Key store variables*
-
-````yaml
-steps:
-- task: SSH@0
-  displayName: pushChanges
-  inputs:
-    sshEndpoint: 'agent-to-siteground'
-    commands: 'bash ~/wp-git-sync.sh \
-    -b sgLive \
-    -d sgStage \
-    -g $(DevOpsHost)wordpress-ssh-git-ci \
-    -p /home/username/public_html/wp-git-sync \
-    -t $(DevOpsToken) \
-    -u $(DevOpsTokenUser)'
-````
-
-Classic Editor Example:
-
-![PipelineScreen](https://raw.githubusercontent.com/devnetkc/readme-assets/master/Images/Azure-Pipeline-Example.png)
-
-Console Log:
-
-![WordPress-SSH-Git-CI](https://user-images.githubusercontent.com/26221344/91645717-0eae4d80-ea0d-11ea-81d9-b1e072766767.png)
-
-<!-- markdownlint-disable -->
-#### Requirements:
-<!-- markdownlint-restore -->
+### Requirements
 
 - **Web server have git capability** -- think this is the most important one
+  - Git version 2.6+ has been tested
 - A method to store your secrete variables such as
   - username
   - password/token
@@ -102,17 +13,13 @@ Console Log:
   - *note: `cron` can serve as a slower alternative to SSH*
 - Some kind of CI pipeline or `cron` job to hook into after a branch update event triggers an agent to run the script remotely
 
-<!-- markdownlint-disable -->
-#### What it has:
-<!-- markdownlint-restore -->
+### Capabilities
 
 - Parameter options for dynamic use
 - Separated functions
 - Is executed through an ssh call to your WordPress web server
 
-<!-- markdownlint-disable -->
-#### What it does is:
-<!-- markdownlint-restore -->
+### Features
 
 - Check a git repo on a WordPress web server for changes
 - Stashes changes before working on merges
@@ -125,3 +32,131 @@ Console Log:
 ---
 
 Essentially, it allows WordPress developers to be more hands off with their shared hosting WordPress server backends, while still fully benefitting from any of the many source control repository and project board sites for git — but while using WordPress at the same time.
+
+## Argument Options
+
+````Shell
+  # Server side live branch to use
+  -b|--branch) #optional -- default is live
+
+  # Branch to commit and push changes to
+  -d|--devbranch) #optional 0-- default is dev
+
+  # Only fetching for changes on the server
+  -fe|--fetch) #optional
+
+  # Full url and authentication for script to use for server side git commands
+  -fo|--fullorigin) #semi-optional -- if empty gitrepo, token, and tokenuser are required
+
+  # Repo URL string I.E. gibhub.com/user/repo-name | dev.azure.com/org/project/_git/repo
+  -g|--gitrepo) #semi-optional -- if empty fullorigin string is required
+
+  # Custom commit message to use if changes are detected
+  -m|--message) #optional -- default is Server Side Commit
+
+  # What should the script do when changes are detected.
+  # Commit or Stop
+  -o|--onchange) #optional -- default is commit
+
+  # Where is the project found on the remote web server
+  -pd|--projectdir) #optional -- wordpress is default
+
+  # Branch where releases will be coming in from Azure DevOps
+  -sb|--stagebranch) #optional -- default is stage
+
+  # Throw an error if changes are detected but don't commit & still update the web server
+  -se|--softerror) #optional -- default is false
+
+  # Auth token to use for remote server talking to Azure DevOps
+  -to|--token) #semi-optional -- if empty fullorigin string is required
+
+  # Only stash tracked files before updating
+  -tr|--tracked) #optional -- default is false & true is not tested!
+
+  # Auth user to use for remote server talking to Azure DevOps
+  -u|--tokenuser) #semi-optional -- if empty fullorigin string is required
+````
+
+---
+
+## Use Scenarios
+
+### Update remote server with new release
+
+*Shell Script:*
+
+````shell
+bash wp-git-sync.sh \
+  -fo $https_repo_with_user_and_token
+````
+
+*Azure DevOps Pipeline:*
+
+Place the script in your root project directory, then add the task shown below.
+
+YAML Example:  
+*note: This example uses Azure Key store variables*
+
+````yaml
+pool:
+  name: NameOfAgentPool
+
+steps:
+- task: SSH@0
+  displayName: pushChanges
+  inputs:
+    sshEndpoint: 'DEVOPS_SSH_ENDPOINT'
+    runOptions: script
+    scriptPath: 'wp-git-sync.sh'
+    args: '-fo "https://$(DevOpsTokenUser):$(DevOpsToken)@ORGANIZATION-NAME.visualstudio.com/$(System.TeamProject)/_git/$(Build.Repository.Name)"
+````
+
+Classic Editor Example:
+
+![PipelineScreen](https://github.com/devnetkc/readme-assets/raw/master/Images/WordPress-SSH-Git-CI-Azure-DevOps-Pipeline-fetch.png)
+
+Console Log:
+
+![WordPress-SSH-Git-CI](https://user-images.githubusercontent.com/26221344/93008582-fc1f3280-f53b-11ea-831c-751cc00a2d3b.png)
+
+---
+
+### Fetch changes on remote server
+
+*Shell Script:*
+
+````shell
+bash wp-git-sync.sh \
+  -fo $https_repo_with_user_and_token
+  -fe
+````
+
+*Azure DevOps Pipeline:*
+
+Place the script in your root project directory, then add the task shown below.
+
+YAML Example:  
+*note: This example uses Azure Key store variables*
+
+````yaml
+pool:
+  name: NameOfAgentPool
+
+steps:
+- task: SSH@0
+  displayName: fetchChanges
+  inputs:
+    sshEndpoint: 'DEVOPS_SSH_ENDPOINT'
+    runOptions: script
+    scriptPath: 'wp-git-sync.sh'
+    args: '-fo "https://$(DevOpsTokenUser):$(DevOpsToken)@ORGANIZATION-NAME.visualstudio.com/$(System.TeamProject)/_git/$(Build.Repository.Name)" \
+            -fe'
+````
+
+Classic Editor Example:
+
+![PipelineScreen](https://github.com/devnetkc/readme-assets/raw/master/Images/WordPress-SSH-Git-CI-Azure-DevOps-Pipeline.png)
+
+Console Log:
+
+![WordPress-SSH-Git-CI](https://user-images.githubusercontent.com/26221344/93008582-fc1f3280-f53b-11ea-831c-751cc00a2d3b.png)
