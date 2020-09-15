@@ -2,6 +2,11 @@
 
 ## Introduction
 
+***NOTICE:** Most arguments still work, Wiki update coming soon after big changes in v1.1.0 release!*
+
+- Live WordPress branch: `-b`  
+  `wp-git-sync.sh -b $LIVE_BRANCH`  
+
 ### Requirements
 
 - **Web server have git capability** -- think this is the most important one
